@@ -6,11 +6,9 @@ English | [简体中文](README.zh-CN.md)
 [![Pure Markdown](https://img.shields.io/badge/runtime-pure%20Markdown-2563eb)](#repository-structure)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-A client-agnostic, all-domain Agent Skill that **tests whether your ask is a real requirement**, uncovers the unspoken underlying goal, and strips away premature solutions, unverified causal guesses, and XY-problem anchoring — producing a solution-agnostic, zero-anchoring prompt and letting you choose in one click between a **clean-room isolated subagent first pass** or **direct in-session execution** (no manual copy-paste required).
+**Stop AI agents from solving the wrong problem.**
 
-Built on the open [Agent Skills specification](https://agentskills.io/specification) as a pure-instruction skill (zero scripts, zero runtime dependencies). Works across engineering, research, workflows, product, and writing in any skills-compatible agent client — and degrades cleanly to copy-paste in any LLM chat UI.
-
-![Unbias Architecture Overview](assets/unbias-architecture.png)
+`unbias` is a pure-Markdown [Agent Skill](https://agentskills.io/specification) that tests whether your ask is the real need, strips preconceived solutions and unverified causal guesses, and hands a clean, solution-agnostic problem statement to an isolated subagent or your current session — with zero scripts or runtime dependencies.
 
 ## Example: Before & After
 
@@ -24,7 +22,7 @@ Built on the open [Agent Skills specification](https://agentskills.io/specificat
    - **Verdict**: `🔄 Shifted Goal` (bundled unverified root-cause guess + heavy preconceived architecture)
    - **Underlying Goal**: Your literal ask is "rewrite in Go + add RabbitMQ", while your real pain is **nightly ETL latency growing from ~10 min to ~2 h and blocking daytime BI reports**. Rewriting across languages and adding a message broker before profiling whether the bottleneck is SQL, indexing, row-by-row writes, I/O, or CPU risks solving the wrong problem at high maintenance cost.
 
-2. **Pure Intent Prompt** *(single copy-ready block, zero anchoring)*
+2. **Pure Intent Prompt** *(single copy-ready block, solution-agnostic)*
 
    ```markdown
    ### Core Goal
@@ -54,6 +52,19 @@ Built on the open [Agent Skills specification](https://agentskills.io/specificat
 
 > More complete before/after walkthroughs across **engineering, workflow pseudo-needs, ML research, and technical writing** are in [`references/examples.md`](references/examples.md) *(currently in Chinese)*.
 
+## Controlled A/B Comparison: Does It Actually Change What Agents Build?
+
+We ran **4 paired blind A/B trials** (same frontier model, fresh zero-history neutral engineering subagent, blind directories outside this repo) comparing **Raw Ask** vs. **Unbiased Prompt** across 2 runnable SQLite codebases and 2 architecture/workflow tasks. Full prompts, reproducible fixtures, and verification scripts are in [`experiments/README.md`](experiments/README.md).
+
+| Trial | Task & Smuggled Assumption | Raw Ask Agent | Unbiased Prompt Agent | Takeaway |
+|---|---|---|---|---|
+| **1a** · ETL *(local code)* | `"GIL → rewrite in Go + RabbitMQ"` with inspectable local script | Self-corrected: fixed SQL in Python (`4.50 s → 0.008 s`) | Fixed SQL in Python (`4.86 s → 0.008 s`), identical output | **Honest boundary**: frontier models can push back on blatant claims when local profiling refutes them. |
+| **1b** · ETL *(planning, no code)* | Same prompt in design/chat mode | Pushed back, **yet still spent ~40% of its blueprint** designing Go goroutine pools + RabbitMQ consumers/DLQs | 100% focused on profiling, incremental windows, `COPY` staging & SQL pushdown (**zero Go/MQ**) | **Soft anchoring**: naming a stack still pulls design space toward it. |
+| **2** · Slow Dashboard *(local code)* | **Plausible** prescription: `"Add TTL LRU cache + background warmer + invalidation hooks"` | Found the N+1 SQL bug (`527 ms → 0.58 ms`), **yet still shipped 584 LOC** (`cache.py`, `RLock`, daemon thread, `atexit`) — **serves stale reads on external DB writes** | Rejected caching outright; shipped **145 LOC** (SQL pushdown + 3 covering indexes, **`516 ms → 0.49 ms` cold reads**, zero stale reads) | **Strong compliance bias**: **4× app code** + threads + stale-read bug bolted onto a 0.58 ms query. |
+| **3** · Scattered Updates *(workflow)* | `"6-group scraper + webhook bot + Notion DB + dashboard + evening digest"` | Brief caveat, then **designed an 8-day, 15-file microservice** (FastAPI, SQLAlchemy, Alembic, LLM extractor, 16-field Notion DB) | Rejected custom automation; proposed a **5-minute zero-code** single status thread + `@mention` blocker push | **Severe workaround anchoring**: builds an 8-day system instead of fixing a 5-minute process flaw. |
+
+> **Bottom line:** Frontier models sometimes self-correct obvious traps when local profiling evidence is right in front of them (Trial 1a), **but still comply heavily with plausible-sounding implementations (Trial 2) and upstream workflow workarounds (Trial 3)**.
+
 ## Why Unbias?
 
 Frontier models are often much stronger at diagnosing root causes and designing solutions than humans are at improvising them mid-sentence. Yet people routinely undermine their own prompts in two ways:
@@ -62,6 +73,8 @@ Frontier models are often much stronger at diagnosing root causes and designing 
 2. **Solution smuggling (XY problem)**: bundling half-baked implementations (*"add Redis + cron + rewrite in Go"*) or unverified causal guesses (*"it must be the GIL"*) right alongside the goal. Once those words enter the context window, **anchoring bias** traps even frontier models inside a narrow, suboptimal search space.
 
 ## How It Works
+
+![Unbias Architecture Overview](assets/unbias-architecture.png)
 
 ### Two Core Filters
 
@@ -90,6 +103,10 @@ Right after distillation, `unbias` invokes the host client's native structured o
 - **Track B · Direct In-Session Execution (recommended for light bias or deep mid-thread context)**: skips isolation and executes directly in the current thread using the pure prompt as the sole specification, preserving real-time interaction and conversational continuity.
 - **Keep Only / Free-Text Adjustments**: type directly in the picker's custom input box to add details or restore any stripped constraint by number (e.g., *"restore #2 and run isolated"*), or keep the code block to copy into a fresh chat or another model.
 - *In clients without isolated subagents*: `unbias` omits the subagent option and offers in-session execution alongside copying to a fresh chat (recommending a fresh chat when bias is heavy).
+
+### Honest Limits
+
+`unbias` is a pure-instruction skill: it enforces **prompt hygiene** (no smuggled solutions, unverified guesses, or *"don't use X"* phrasing in the distilled prompt) and **context isolation** (Track A runs the first pass without the raw ask in history). It **reduces** anchoring bias rather than guaranteeing complete elimination — Track B still keeps the raw ask in context, and every LLM retains its own training priors.
 
 ## When to Use — and When Not To
 
@@ -153,7 +170,7 @@ Invoke naturally in English or Chinese whenever you want to pressure-test an ide
 Output language automatically matches your input and always follows the same compact contract:
 
 1. **Real-Need Diagnosis** (`✅ Real Need` / `🔄 Shifted Goal` / `⚠️ Suspected Pseudo-Need` + one-line underlying goal)
-2. **Pure Intent Prompt** (single zero-anchoring Markdown code block — serves as both a pre-flight review sheet and an optional copy source)
+2. **Pure Intent Prompt** (single solution-agnostic Markdown code block — serves as both a pre-flight review sheet and an optional copy source)
 3. **Stripped Assumptions & Hypotheses Table** (transparent list with `⚠️` flags for borderline constraints)
 4. **Confirmation & Execution Choice** (uses the client's native option picker with 1–2 optional blind-spot questions bundled in, or falls back to compact `1`/`2`/`3` replies): pick **Clean-room subagent first pass**, **Direct in-session execution**, or **Keep prompt only**, or type free-text additions / item numbers to restore true hard constraints.
 
@@ -161,14 +178,17 @@ Output language automatically matches your input and always follows the same com
 
 ```text
 unbias/
-├── SKILL.md                 # Skill metadata, core methodology & dual-track execution protocol
+├── SKILL.md                     # Skill metadata, core methodology & dual-track execution protocol
 ├── references/
-│   └── examples.md          # Cross-domain before/after examples (loaded on demand)
+│   └── examples.md              # Cross-domain before/after examples (loaded on demand)
+├── experiments/
+│   ├── README.md                # Blind Raw vs. Unbiased A/B benchmark report & prompts
+│   └── fixtures/                # Deterministic Python/SQLite fixtures to reproduce Trials 1a & 2
 ├── assets/
 │   └── unbias-architecture.png  # Overview diagram rendered with chalk-diagram
-├── README.md                # English documentation
-├── README.zh-CN.md          # Chinese documentation
-├── LICENSE                  # MIT License
+├── README.md                    # English documentation
+├── README.zh-CN.md              # Chinese documentation
+├── LICENSE                      # MIT License
 └── .gitignore
 ```
 
@@ -176,7 +196,7 @@ The repository root is a standard [Agent Skills](https://agentskills.io/specific
 
 ## Inspirations & Acknowledgments
 
-`unbias` builds a dedicated zero-anchoring & clean-room execution workflow atop great ideas from the open-source Agent Skills community:
+`unbias` builds a dedicated de-anchoring & clean-room execution workflow atop great ideas from the open-source Agent Skills community:
 
 - Five-object separation (`Observation ≠ Hypothesis ≠ Solution`) inspired by [`ordinary-s/falsify-the-problem`](https://github.com/ordinary-s/falsify-the-problem)
 - Phase 0 *Delete First* framing inspired by [`danyuchn/first-principles-skill`](https://github.com/danyuchn/first-principles-skill)

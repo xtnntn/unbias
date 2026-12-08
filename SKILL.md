@@ -1,8 +1,8 @@
 ---
 name: unbias
 description: >-
-  Test whether a user's request is a real need, uncover the unspoken underlying goal, and strip preconceived solutions, unverified causal hypotheses, and premature implementation bias to produce a solution-agnostic, zero-anchoring prompt.
-  深度检验需求是不是真需求，挖出未说出口的本质目标，剥离预判做法、未经验证的归因猜测与过早实现假设，产出解法中立、零锚定的纯净需求 Prompt。
+  Test whether a user's request is a real need, uncover the unspoken underlying goal, and strip preconceived solutions, unverified causal hypotheses, and premature implementation bias to produce a solution-agnostic, de-anchored prompt.
+  深度检验需求是不是真需求，挖出未说出口的本质目标，剥离预判做法、未经验证的归因猜测与过早实现假设，产出解法中立、去除预判锚定的纯净需求 Prompt。
   Use when asked to unbias, distill, or de-anchor a prompt, check for XY problems, strip assumptions ("剥离需求", "提纯需求", "看看是不是真需求", "去掉我的做法", "别被我带偏"), or sanitize an ask before handing it to a strong model or fresh subagent.
   Do not use for explicit mechanical commands, exact single-line edits, or simple Q&A that needs no distillation.
 license: MIT
@@ -14,7 +14,7 @@ license: MIT
 1. **没说出真正想要的东西**：把临时想到的“中间手段”或“局部补丁”当成了需求本身，甚至正在优化一个本不该存在的伪需求；
 2. **夹带了大量预判私货（Solution Smuggling / XY Problem）**：把“拍脑袋的做法”和“未经验证的归因猜测”混进事实一起喂给模型，产生**锚定效应（Anchoring）**，把强模型锁死在人类的次优思路里。
 
-本 Skill 融合了 **Delete First（真需求检验）**、**五类对象分离（反伪事实锚定）**、**可替换性检验** 与 **双轨执行（无污染子 Agent 隔离第一棒 / 主 Agent 直接执行）**，先挖透“人类到底想解决什么本质问题”，再产出零解法偏置的纯净需求，并由用户通过选项一键决定后续执行方式。
+本 Skill 融合了 **Delete First（真需求检验）**、**五类对象分离（反伪事实锚定）**、**可替换性检验** 与 **双轨执行（无污染子 Agent 隔离第一棒 / 主 Agent 直接执行）**，先挖透“人类到底想解决什么本质问题”，再产出解法中立、不含预设做法的纯净需求，并由用户通过选项一键决定后续执行方式。
 
 ---
 
@@ -24,7 +24,7 @@ license: MIT
    不要盲目把用户的表面诉求当圣旨。先检验它是不是上游问题的下游补丁、中间手段或伪需求，帮用户把没说出口的本质目标挖出来。
 2. **绝不夹带新私货（Solution-Agnostic）**
    剥离用户的预设做法后，**严禁**在纯净需求里悄悄塞入你自己的推荐架构、库、算法或步骤，也**严禁**在确认选项或收尾文案里剧透/脑补具体实现步骤。提纯器只负责还原问题本质，解题权 100% 交还给后续执行模型。
-3. **粉红大象禁令（Zero Negative Anchoring）**
+3. **粉红大象禁令（No Negative Anchoring）**
    纯净需求中**严禁出现**“不要用 X 方法”“别按 Y 思路做”这类否定词。提及 X 本身就会污染注意力、制造反向锚定——彻底不提，才是最干净的隔离。
 4. **绝不把用户的猜测升级为“客观事实”**
    “接口 P99 是 2.8s”是观察事实；“肯定是数据库锁竞争导致的”是未经验证的归因猜测。后者一旦混入事实段，和垃圾做法一样会锁死模型诊断方向，必须剥离。
@@ -77,9 +77,9 @@ license: MIT
 - **判定**：`✅ 真需求` / `🔄 需求偏移` / `⚠️ 疑似伪需求`
 - **本质还原**：一句话对比“你字面想做的事”与“你背后可能真正想解决的问题”。若判定为 `🔄 需求偏移` 或 `⚠️ 疑似伪需求`，明确说明这是基于原话反推的深层意图，请用户一眼确认是否戳中真实想法。
 
-### 2. 纯净需求 Prompt（发车确认单 / 零偏置）
+### 2. 纯净需求 Prompt（发车确认单 / 解法中立）
 
-放在**单个 Markdown 代码块**内，语言与用户一致，自包含、零解法偏置、不含任何“不要用 X”的负面提示。*(若判定为 `🔄 需求偏移`，默认按更本质的上游目标撰写。用户在当前 Agent 确认执行后直接沿用这份定稿，无需再次复制粘贴；仅在暂不执行、需带去新窗口或其他模型时用于复制。)*
+放在**单个 Markdown 代码块**内，语言与用户一致，自包含、解法中立、不含预设做法与任何“不要用 X”的负面提示。*(若判定为 `🔄 需求偏移`，默认按更本质的上游目标撰写。用户在当前 Agent 确认执行后直接沿用这份定稿，无需再次复制粘贴；仅在暂不执行、需带去新窗口或其他模型时用于复制。)*
 
 ```markdown
 【核心目标】

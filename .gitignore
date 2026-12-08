@@ -9,3 +9,8 @@
 # Local temp files
 .tmp/
 tmp/
+
+# Python & experiment run artifacts
+__pycache__/
+*.pyc
+experiments/fixtures/**/*.db
