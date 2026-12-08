@@ -163,7 +163,7 @@ unbias/
 ├── references/
 │   └── examples.md          # 跨领域前后对比案例（按需加载）
 ├── assets/
-│   └── unbias-architecture.png  # 使用 paper-diagram-pastel-kit 生成的架构总览图
+│   └── unbias-architecture.png  # 使用 chalk-diagram 生成的架构总览图
 ├── README.md                # 英文文档
 ├── README.zh-CN.md          # 中文文档
 ├── LICENSE                  # MIT 许可证
@@ -179,7 +179,7 @@ unbias/
 - 五类对象分离（Observation ≠ Hypothesis ≠ Solution）：受 [`ordinary-s/falsify-the-problem`](https://github.com/ordinary-s/falsify-the-problem) 启发
 - Phase 0 *Delete First* 真需求质疑框架：受 [`danyuchn/first-principles-skill`](https://github.com/danyuchn/first-principles-skill) 启发
 - “换一种做法本质变不变？”可替换性过滤准则：受 [`juxt/allium`](https://github.com/juxt/allium) 启发
-- README 架构总览图基于 [`xtnntn/paper-diagram-pastel-kit`](https://github.com/xtnntn/paper-diagram-pastel-kit) 生成
+- README 架构总览图基于 [`xtnntn/chalk-diagram`](https://github.com/xtnntn/chalk-diagram) 生成
 
 ## License
 

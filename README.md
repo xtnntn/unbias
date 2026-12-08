@@ -163,7 +163,7 @@ unbias/
 ├── references/
 │   └── examples.md          # Cross-domain before/after examples (loaded on demand)
 ├── assets/
-│   └── unbias-architecture.png  # Overview diagram rendered with paper-diagram-pastel-kit
+│   └── unbias-architecture.png  # Overview diagram rendered with chalk-diagram
 ├── README.md                # English documentation
 ├── README.zh-CN.md          # Chinese documentation
 ├── LICENSE                  # MIT License
@@ -179,7 +179,7 @@ The repository root is a standard [Agent Skills](https://agentskills.io/specific
 - Five-object separation (`Observation ≠ Hypothesis ≠ Solution`) inspired by [`ordinary-s/falsify-the-problem`](https://github.com/ordinary-s/falsify-the-problem)
 - Phase 0 *Delete First* framing inspired by [`danyuchn/first-principles-skill`](https://github.com/danyuchn/first-principles-skill)
 - *"Could this be different?"* replaceability filter inspired by [`juxt/allium`](https://github.com/juxt/allium)
-- Architecture overview diagram rendered with [`xtnntn/paper-diagram-pastel-kit`](https://github.com/xtnntn/paper-diagram-pastel-kit)
+- Architecture overview diagram rendered with [`xtnntn/chalk-diagram`](https://github.com/xtnntn/chalk-diagram)
 
 ## License
 
