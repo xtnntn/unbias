@@ -1,9 +1,11 @@
 ---
 name: unbias
 description: >-
-  深度检验用户的需求是不是真需求，挖出未说出口的本质目标，并彻底剥离原话中夹带的预判做法、未经验证的归因猜测和过早实现假设，产出解法中立、零锚定的「纯净需求 Prompt」。
-  当用户要求"剥离需求"、"提纯需求"、"帮我看看是不是真需求"、"挖出真实需求"、"去掉我的做法"、"别被我带偏"、"去除预判"、"重写成无偏置 Prompt"，或希望在交给强模型、新窗口或子 Agent 执行前清除 XY 问题与实现偏置时使用。
-  不用于用户已经明确要求直接运行具体命令、精确改某一行代码或无须提纯的简单问答场景。
+  Test whether a user's request is a real need, uncover the unspoken underlying goal, and strip preconceived solutions, unverified causal hypotheses, and premature implementation bias to produce a solution-agnostic, zero-anchoring prompt.
+  深度检验需求是不是真需求，挖出未说出口的本质目标，剥离预判做法、未经验证的归因猜测与过早实现假设，产出解法中立、零锚定的纯净需求 Prompt。
+  Use when asked to unbias, distill, or de-anchor a prompt, check for XY problems, strip assumptions ("剥离需求", "提纯需求", "看看是不是真需求", "去掉我的做法", "别被我带偏"), or sanitize an ask before handing it to a strong model or fresh subagent.
+  Do not use for explicit mechanical commands, exact single-line edits, or simple Q&A that needs no distillation.
+license: MIT
 ---
 
 # Unbias（真需求挖掘与去偏提纯）
@@ -66,7 +68,7 @@ description: >-
 
 ## 输出规范
 
-不开场寒暄、不夸赞用户，直接输出以下结构（跨领域示例见 [references/examples.md](./references/examples.md)）：
+不开场寒暄、不夸赞用户，**整体输出语言与用户输入保持一致**（英文输入时，诊断、纯净需求小节标题、清单表头与下一步提示均同步使用自然英文，例如 `Core Goal` / `Observed Facts & Inputs` / `Hard Constraints` / `Acceptance Criteria` 与 `"run isolated"`），直接输出以下结构（跨领域示例见 [references/examples.md](./references/examples.md)）：
 
 ### 1. 真需求诊断（2–4 行，一针见血）
 
@@ -109,22 +111,20 @@ description: >-
 
 ### 下一步
 
-用极简一行收尾：
-> 你可以：**① 直接复制**上方代码块去新窗口/其他模型；**② 回复「隔离执行」**，由我启动全新无污染子 Agent 仅按纯净需求独立求解；**③ 纠正本质意图或告诉我编号**把确属硬约束的条目加回需求。
+用极简一行收尾（按用户语言输出）：
+> 你可以：**① 直接复制**上方代码块去新窗口/其他模型；**② 回复「隔离执行」**（英文输入则提示回复 `"run isolated"`），由我启动全新无污染子 Agent 仅按纯净需求独立求解；**③ 纠正本质意图或告诉我编号**把确属硬约束的条目加回需求。
 
 ---
 
 ## 零污染隔离执行协议（Clean-Room Execution）
 
-当用户确认**「隔离执行」**（或确认本质需求与硬约束后要求执行）时，严格遵守：
+当用户确认**「隔离执行」** / **`"run isolated"`**（或确认本质需求与硬约束后要求隔离执行）时，严格遵守：
 
 1. **绝不在当前已污染上下文中直接求解**
    用户的原始发言、被剥离的做法和诊断讨论都留在当前对话历史中，直接执行会被注意力机制隐性锚定。
-2. **启动全新上下文的子 Agent**
-   - Antigravity：`invoke_subagent`（`TypeName: "self"`，全新独立上下文）
-   - Claude Code：`Agent` 工具启动独立 subagent
-   - Codex：启动独立 worker / subagent
-   - *若当前运行环境确实无子 Agent 能力，明确告知当前上下文含原始偏置，建议新开会话粘贴纯净需求，或经用户同意后再继续。*
+2. **启动全新上下文的隔离执行环境（客户端无关）**
+   - 优先调用当前宿主客户端原生的独立子 Agent / 隔离任务委派能力，以**零继承对话历史**的新上下文执行纯净需求；
+   - *若当前运行环境不支持无历史子 Agent，明确告知当前上下文仍保留原始偏置，建议新开独立会话粘贴纯净需求，或经用户明确同意后再在当前会话继续。*
 3. **子 Agent 输入卫生铁律**
    - **✅ 只传入**：最终确认版的「纯净需求 Prompt」+ 执行任务必需的工作区/文件路径。
    - **❌ 严禁传入**：用户的原始发言、真需求诊断过程、被剥离的预判做法/归因清单、任何“用户原本想做 X 但我们否决了”的说明、任何“不要用 X”的否定提示。
