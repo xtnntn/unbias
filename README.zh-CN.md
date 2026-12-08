@@ -10,14 +10,7 @@
 
 遵循开放 [Agent Skills 规范](https://agentskills.io/specification)，纯指令实现（零脚本、零运行依赖）。适用于工程研发、科研实验、工作流协同、产品决策与内容写作等任意领域，可在任何兼容 Agent Skills 的客户端中原生运行，也可直接用于任意 LLM 对话界面。
 
-```text
-人类原始口述（夹杂真实目标 + 拍脑袋做法 + 未验证归因猜测）
-  ├─ 第一道滤网 · 真需求检验     Delete First + 上溯一阶
-  │                              → ✅ 真需求 / 🔄 需求偏移 / ⚠️ 疑似伪需求
-  ├─ 第二道滤网 · 五类对象分离   客观观察 ≠ 归因猜测 ≠ 硬边界 ≠ 预判做法 ≠ 本质目标
-  ├─ 纯净产物   · 零偏置 Prompt  绝不夹带新私货 · 粉红大象禁令（绝不写“不要用 X”）
-  └─ 可选收尾   · 隔离执行       启动零历史子 Agent（或粘贴至新会话），只传纯净需求
-```
+![Unbias 架构总览](assets/unbias-architecture.png)
 
 ## 效果示例：去偏前后对比
 
@@ -169,6 +162,8 @@ unbias/
 ├── SKILL.md                 # Skill 元信息、核心方法论与零污染隔离执行协议
 ├── references/
 │   └── examples.md          # 跨领域前后对比案例（按需加载）
+├── assets/
+│   └── unbias-architecture.png  # 使用 paper-diagram-pastel-kit 生成的架构总览图
 ├── README.md                # 英文文档
 ├── README.zh-CN.md          # 中文文档
 ├── LICENSE                  # MIT 许可证
@@ -184,6 +179,7 @@ unbias/
 - 五类对象分离（Observation ≠ Hypothesis ≠ Solution）：受 [`ordinary-s/falsify-the-problem`](https://github.com/ordinary-s/falsify-the-problem) 启发
 - Phase 0 *Delete First* 真需求质疑框架：受 [`danyuchn/first-principles-skill`](https://github.com/danyuchn/first-principles-skill) 启发
 - “换一种做法本质变不变？”可替换性过滤准则：受 [`juxt/allium`](https://github.com/juxt/allium) 启发
+- README 架构总览图基于 [`xtnntn/paper-diagram-pastel-kit`](https://github.com/xtnntn/paper-diagram-pastel-kit) 生成
 
 ## License
 

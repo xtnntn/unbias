@@ -10,14 +10,7 @@ A client-agnostic, all-domain Agent Skill that **tests whether your ask is a rea
 
 Built on the open [Agent Skills specification](https://agentskills.io/specification) as a pure-instruction skill (zero scripts, zero runtime dependencies). Works across engineering, research, workflows, product, and writing in any skills-compatible agent client — and degrades cleanly to copy-paste in any LLM chat UI.
 
-```text
-Raw Human Ask (mixed goal + half-baked solution + guessed root cause)
-  ├─ Filter 1 · Reality Check     Delete First + Why Behind the Why
-  │                               → ✅ Real Need / 🔄 Shifted Goal / ⚠️ Suspected Pseudo-Need
-  ├─ Filter 2 · 5-Object Split    Observation ≠ Hypothesis ≠ Hard Constraint ≠ Smuggled HOW ≠ True Outcome
-  ├─ Output   · Pure Prompt       Zero solution smuggling · Zero "pink elephant" negative anchoring
-  └─ Optional · Clean-Room Run    Fresh isolated subagent (or new chat) fed ONLY the distilled prompt
-```
+![Unbias Architecture Overview](assets/unbias-architecture.png)
 
 ## Example: Before & After
 
@@ -169,6 +162,8 @@ unbias/
 ├── SKILL.md                 # Skill metadata, core methodology & clean-room protocol
 ├── references/
 │   └── examples.md          # Cross-domain before/after examples (loaded on demand)
+├── assets/
+│   └── unbias-architecture.png  # Overview diagram rendered with paper-diagram-pastel-kit
 ├── README.md                # English documentation
 ├── README.zh-CN.md          # Chinese documentation
 ├── LICENSE                  # MIT License
@@ -184,6 +179,7 @@ The repository root is a standard [Agent Skills](https://agentskills.io/specific
 - Five-object separation (`Observation ≠ Hypothesis ≠ Solution`) inspired by [`ordinary-s/falsify-the-problem`](https://github.com/ordinary-s/falsify-the-problem)
 - Phase 0 *Delete First* framing inspired by [`danyuchn/first-principles-skill`](https://github.com/danyuchn/first-principles-skill)
 - *"Could this be different?"* replaceability filter inspired by [`juxt/allium`](https://github.com/juxt/allium)
+- Architecture overview diagram rendered with [`xtnntn/paper-diagram-pastel-kit`](https://github.com/xtnntn/paper-diagram-pastel-kit)
 
 ## License
 
