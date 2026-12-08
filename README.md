@@ -6,7 +6,7 @@ English | [简体中文](README.zh-CN.md)
 [![Pure Markdown](https://img.shields.io/badge/runtime-pure%20Markdown-2563eb)](#repository-structure)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-A client-agnostic, all-domain Agent Skill that **tests whether your ask is a real requirement**, uncovers the unspoken underlying goal, and strips away premature solutions, unverified causal guesses, and XY-problem anchoring — producing a solution-agnostic, zero-anchoring prompt ready for a fresh session or clean-room subagent execution.
+A client-agnostic, all-domain Agent Skill that **tests whether your ask is a real requirement**, uncovers the unspoken underlying goal, and strips away premature solutions, unverified causal guesses, and XY-problem anchoring — producing a solution-agnostic, zero-anchoring prompt and letting you choose in one click between a **clean-room isolated subagent first pass** or **direct in-session execution** (no manual copy-paste required).
 
 Built on the open [Agent Skills specification](https://agentskills.io/specification) as a pure-instruction skill (zero scripts, zero runtime dependencies). Works across engineering, research, workflows, product, and writing in any skills-compatible agent client — and degrades cleanly to copy-paste in any LLM chat UI.
 
@@ -76,17 +76,20 @@ Frontier models are often much stronger at diagnosing root causes and designing 
 
 ### Anti-Anchoring & Interaction Guardrails
 
-- **Zero new smuggling**: never replaces your stripped method with its own pet framework, architecture, or step list.
+- **Zero new smuggling**: never replaces your stripped method with its own pet framework, architecture, or step list — and never sneaks concrete implementation steps into confirmation options or closing text.
 - **Pink-elephant ban**: never writes *"don't use X"* inside the distilled prompt — mentioning `X` still anchors model attention.
-- **Diagnose first, never jump ahead**: round 1 only delivers the diagnosis, pure prompt, and stripped table; it never executes until you confirm.
-- **No bloated interviews**: skips follow-up questions completely when context is sufficient, and asks at most **1–2 sharp questions** only when a key ambiguity blocks direction.
+- **Clean-fact distillation in long threads**: when invoked mid-conversation, pulls verified facts, file paths, and real environment limits from earlier turns into the pure prompt while leaving behind old approaches and sunk-cost guesses, so an isolated subagent never starts blind.
+- **Diagnose first, one-click confirm, zero copy-paste duplication**: round 1 only delivers the diagnosis, pure prompt review block, and stripped table, then triggers a structured choice prompt (falling back to compact `1`/`2`/`3` replies when no native picker exists). Confirming reuses the approved prompt directly without pasting it back.
+- **No bloated interviews**: skips follow-up questions completely when context is sufficient, and bundles at most **1–2 sharp questions** into the same confirmation step only when a key ambiguity blocks direction.
 
-### Clean-Room Execution (Optional)
+### Native Choice Confirmation & Dual-Track Execution
 
-Because your original biased wording stays in the current conversation history, executing directly in the same thread still risks implicit anchoring.
+Right after distillation, `unbias` invokes the host client's native structured option picker (or falls back to a concise `1`/`2`/`3` reply prompt) and dynamically marks the recommended track based on bias severity:
 
-- **In clients with isolated subagent support**: replying **`"run isolated"`** (or **`「隔离执行」`**) spawns a brand-new, zero-history subagent fed **only** the approved pure prompt and required file paths — never your raw message, diagnosis, or stripped table.
-- **In clients without isolated subagents**: `unbias` explicitly notes that the current thread carries raw bias and recommends pasting the single pure prompt block into a fresh session (or continuing in-place only if you confirm).
+- **Track A · Clean-Room Subagent First Pass (recommended for shifted goals, pseudo-needs, or heavy anchoring)**: spawns a brand-new, zero-history subagent fed **only** the approved pure prompt and required workspace access — never your raw message, diagnosis, or stripped table. Once it completes the high-risk 0→1 diagnosis/plan/first draft, results return to your main thread for seamless follow-up iteration.
+- **Track B · Direct In-Session Execution (recommended for light bias or deep mid-thread context)**: skips isolation and executes directly in the current thread using the pure prompt as the sole specification, preserving real-time interaction and conversational continuity.
+- **Keep Only / Free-Text Adjustments**: type directly in the picker's custom input box to add details or restore any stripped constraint by number (e.g., *"restore #2 and run isolated"*), or keep the code block to copy into a fresh chat or another model.
+- *In clients without isolated subagents*: `unbias` omits the subagent option and offers in-session execution alongside copying to a fresh chat (recommending a fresh chat when bias is heavy).
 
 ## When to Use — and When Not To
 
@@ -150,16 +153,15 @@ Invoke naturally in English or Chinese whenever you want to pressure-test an ide
 Output language automatically matches your input and always follows the same compact contract:
 
 1. **Real-Need Diagnosis** (`✅ Real Need` / `🔄 Shifted Goal` / `⚠️ Suspected Pseudo-Need` + one-line underlying goal)
-2. **Pure Intent Prompt** (single copy-ready Markdown code block)
+2. **Pure Intent Prompt** (single zero-anchoring Markdown code block — serves as both a pre-flight review sheet and an optional copy source)
 3. **Stripped Assumptions & Hypotheses Table** (transparent list with `⚠️` flags for borderline constraints)
-4. **Key Blind-Spot Questions** *(optional — omitted when context is sufficient; max 1–2 sharp questions)*
-5. **Next Step**: copy to a fresh chat, reply **`"run isolated"`** / **`「隔离执行」`** for clean-room execution, or reply with item numbers to restore true hard constraints.
+4. **Confirmation & Execution Choice** (uses the client's native option picker with 1–2 optional blind-spot questions bundled in, or falls back to compact `1`/`2`/`3` replies): pick **Clean-room subagent first pass**, **Direct in-session execution**, or **Keep prompt only**, or type free-text additions / item numbers to restore true hard constraints.
 
 ## Repository Structure
 
 ```text
 unbias/
-├── SKILL.md                 # Skill metadata, core methodology & clean-room protocol
+├── SKILL.md                 # Skill metadata, core methodology & dual-track execution protocol
 ├── references/
 │   └── examples.md          # Cross-domain before/after examples (loaded on demand)
 ├── assets/
